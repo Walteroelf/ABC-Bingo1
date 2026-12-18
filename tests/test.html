@@ -1,0 +1,99 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Buchstaben-Bingo Tests</title>
+<body>
+<pre id="out">läuft…</pre>
+<div id="result"></div>
+<script src="../code.js"></script>
+<script>
+'use strict';
+const rows = []; let failed = 0;
+function test(name, fn) {
+  try { fn(); rows.push('ok     ' + name); }
+  catch (e) { failed++; rows.push('FEHLER ' + name + '  →  ' + (e && e.message)); }
+}
+const eq = (a, b, m = '') => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${m} erwartet ${JSON.stringify(b)}, bekommen ${JSON.stringify(a)}`); };
+const yes = (c, m = 'Bedingung nicht erfüllt') => { if (!c) throw new Error(m); };
+const NOW = 1800000000000, H = 3600 * 1000;
+
+try {
+  // ---- Code erzeugen ----
+  test('neuer Code hat genau 4 Großbuchstaben aus der erlaubten Liste', () => {
+    for (let i = 0; i < 2000; i++) { const c = newCode(); yes(/^[ABCDEFGHJKMNPRSTUVWXY]{4}$/.test(c), 'schlechter Code ' + c); }
+  });
+  test('kein I, O, L, Q oder Z in 5000 neuen Codes', () => {
+    for (let i = 0; i < 5000; i++) yes(!/[IOLQZ]/.test(newCode()));
+  });
+  test('newCode meidet alle Codes der Ausschlussliste', () => {
+    const bad = new Set(['AAAA', 'BBBB', 'CCCC']);
+    for (let i = 0; i < 500; i++) yes(!bad.has(newCode(bad)));
+  });
+  test('Codeliste hat 21 Buchstaben', () => eq(CODE_LETTERS.length, 21));
+
+  // ---- Eingabe ----
+  test('normalizeCode: "ab-c1" wird "ABC"', () => eq(normalizeCode('ab-c1'), 'ABC'));
+  test('normalizeCode: Leerzeichen und Kleinbuchstaben', () => eq(normalizeCode(' k a m p '), 'KAMP'));
+  test('normalizeCode: höchstens 4 Zeichen', () => eq(normalizeCode('kampxyz'), 'KAMP'));
+  test('normalizeCode: verbotene Buchstaben fallen weg', () => eq(normalizeCode('ILOQZ'), ''));
+  test('isGameCode: nur genau 4 erlaubte Großbuchstaben', () => {
+    yes(isGameCode('KAMP'));
+    for (const bad of ['kamp', 'KAM', 'KOMAA', 'KAMI', 'KO1A', '', null, undefined, 'abcdefghij']) yes(!isGameCode(bad), 'sollte falsch sein: ' + bad);
+  });
+  test('codeFromText: Buchstaben mit Leerzeichen', () => eq(codeFromText(' K A M P '), { code: 'KAMP', server: 0 }));
+  test('codeFromText: Kleinbuchstaben', () => eq(codeFromText('kamp').code, 'KAMP'));
+  test('codeFromText: zu kurz, zu lang oder mit Ziffer ist ungültig', () => {
+    for (const bad of ['kam', 'kampp', 'kamp1', 'k0mp', '']) eq(codeFromText(bad), null, bad);
+  });
+  test('codeFromText: Link mit spiel= und server=', () => {
+    eq(codeFromText('https://x.de/a/?spiel=KAMP&server=1', 'https://x.de/a/'), { code: 'KAMP', server: 1 });
+    eq(codeFromText('?spiel=kamp', 'https://x.de/a/').code, 'KAMP');
+  });
+  test('codeFromText: alter 10-Zeichen-Link bleibt gültig (Altgeräte)', () => {
+    eq(codeFromText('https://x.de/a/?spiel=abcd2fgh3k&server=0', 'https://x.de/a/'), { code: 'abcd2fgh3k', server: 0, legacy: true });
+  });
+  test('codeFromText: alter Tafel-Link (tafel=1) wird erkannt, mit neuem und altem Code', () => {
+    eq(codeFromText('https://x.de/a/?spiel=KAMP&server=0&tafel=1', 'https://x.de/a/'), { code: 'KAMP', server: 0, tafel: true });
+    eq(codeFromText('https://x.de/a/?spiel=abcd2fgh3k&tafel=1', 'https://x.de/a/'), { code: 'abcd2fgh3k', server: 0, legacy: true, tafel: true });
+  });
+  test('codeFromText: Skript im Link wird nicht zum Code', () => eq(codeFromText('?spiel=<script>', 'https://x.de/'), null));
+
+  // ---- alte Stände ----
+  test('isStale: Stand ohne Zeitangaben gilt als frei', () => yes(isStale({}, NOW) && isStale(null, NOW) && isStale('x', NOW)));
+  test('isStale: älter als 12 Stunden', () => yes(isStale({ at: NOW - 13 * H }, NOW)));
+  test('isStale: jünger als 12 Stunden', () => yes(!isStale({ at: NOW - 11 * H }, NOW)));
+  test('isStale: ohne "at" zählen Rundenzeit und Topfzeit', () => {
+    yes(isStale({ genTs: NOW - 20 * H, poolTs: NOW - 15 * H }, NOW));
+    yes(!isStale({ genTs: NOW - 20 * H, poolTs: NOW - 2 * H }, NOW));
+  });
+  test('lastActivity: nimmt den größten Zeitwert', () => eq(lastActivity({ at: 5, genTs: 9, poolTs: 3 }), 9));
+
+  // ---- Entscheidung beim Start und Beitreten ----
+  test('probeOutcome (neues Spiel): nichts gefunden = Code ist frei', () => eq(probeOutcome('create', false, false), 'frei'));
+  test('probeOutcome (neues Spiel): Stand gefunden = anderen Code nehmen', () => eq(probeOutcome('create', true, false), 'neuer-code'));
+  test('probeOutcome (beitreten): Stand gefunden = beigetreten', () => eq(probeOutcome('join', true, true), 'gefunden'));
+  test('probeOutcome (beitreten): nichts gefunden, anderer Server möglich', () => eq(probeOutcome('join', false, true), 'anderer-server'));
+  test('probeOutcome (beitreten): nichts gefunden, nirgends = unbekannt', () => eq(probeOutcome('join', false, false), 'unbekannt'));
+
+  // ---- Geräte zählen ----
+  test('countDevices: ich allein = 1', () => eq(countDevices({}, NOW), 1));
+  test('countDevices: nur frisch gemeldete Geräte zählen', () => eq(countDevices({ a: NOW - 10000, b: NOW - 60000, c: NOW - 200000 }, NOW), 3));
+  test('countDevices: eigenes Gerät wird nicht doppelt gezählt', () => eq(countDevices({ me: NOW - 1000, a: NOW - 1000 }, NOW, 'me'), 2));
+
+  // ---- Datenschutz ----
+  test('knownFields: Namen und Freitext werden nicht mitgeschickt', () => {
+    const msg = knownFields({ gen: 'x', genTs: 1, drawn: [], name: 'Anna', foto: 'data:...', by: 'd', at: 5 });
+    yes(!('name' in msg) && !('foto' in msg), 'unbekannte Felder sind drin');
+    yes('gen' in msg && 'by' in msg && 'at' in msg, 'bekannte Felder fehlen');
+  });
+
+  // ---- Etappe 2: Tafel = Gerät mit „Würfeln erlaubt“ aus ----
+  test('screenFor: Würfeln erlaubt = Spielfläche', () => eq(screenFor(true, 'KAMP'), 'start'));
+  test('screenFor: Würfeln aus mit Spiel = Tafel', () => eq(screenFor(false, 'KAMP'), 'board'));
+  test('screenFor: Würfeln aus ohne Spiel = trotzdem Spielfläche (sonst hängt das Gerät fest)', () => eq(screenFor(false, ''), 'start'));
+  test('screenFor: altes Gerät mit 10-stelligem Code und Würfeln aus = Tafel', () => eq(screenFor(false, 'abcd2fgh3k'), 'board'));
+} catch (e) {
+  failed++; rows.push('FEHLER Tests konnten nicht laufen: ' + e.message);
+}
+document.getElementById('out').textContent = rows.join('\n');
+document.getElementById('result').textContent = failed ? 'ROT ' + failed + ' von ' + rows.length + ' fehlgeschlagen' : 'GRÜN ' + rows.length + ' Tests bestanden';
+</script>

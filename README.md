@@ -33,7 +33,7 @@ Das Menü hat fünf Reiter. Es öffnet sich mit dem Reiter, der zuletzt offen wa
 | **Spiel** | Gezogene Buchstaben in Zieh-Reihenfolge (der neueste dunkel umrandet), **Letzten zurücknehmen** (z. B. nach versehentlichem Doppeltippen), **Neues Spiel**. Darunter **Buchstaben im Topf**: antippen, um Buchstaben heraus- oder hineinzunehmen; Schnellknöpfe Alle, Keine, Ohne Q, X, Y. Schalter **Zusatzlaute** (siehe [Zusatzlaute](#zusatzlaute)). |
 | **Dieses iPad** | Gilt nur für dieses Gerät. Oben das Wichtigste: **Farbe** (gezogene Buchstaben erscheinen in dieser Farbe, auch auf der Tafel), **Schreibweise** „A“, „A a“ oder „a“, **Lautstärke**. Darunter aufklappbar **Weitere Einstellungen** (ein Hinweis zeigt, wie viele davon verstellt sind): Vorlesen an/aus und Stimmprobe, Anlaut-Bild (siehe [Anlaut-Bilder](#anlaut-bilder)), Würfel-Klang (Trommelwirbel, Tusch, Glücksrad, Xylophon, Zauber oder aus; Antippen zum Anhören) und Konfetti, und **↺ Dieses iPad auf Standard zurücksetzen**: alles wie beim ersten Start, Farbe, Spielstand und Verbindung bleiben. |
 | **Taster** | Alles für das Würfeln mit Taster, siehe [Taster](#taster): **Würfeln mit** Antippen, Taster oder beidem, **Der Taster sendet**, „Weiter“-Knopf und Sperrzeit. Gilt nur für dieses Gerät. |
-| **Verbinden** | Mehrere iPads und die Tafel, siehe unten. Ein Punkt am Reiter zeigt den Verbindungsstatus. |
+| **Verbinden** | Mehrere iPads und die Tafel, siehe unten. Ein Punkt am Reiter zeigt den Verbindungsstatus, „Würfeln erlaubt“ macht ein Gerät zur Tafel. |
 | **Mehr** | Wortkarten-Generator und diese Anleitung (als Fenster in der App, auch offline). |
 
 Gezogene Buchstaben und Einstellungen bleiben beim Neuladen erhalten.
@@ -100,15 +100,16 @@ Rand läuft ab). Danach würfelt der nächste Druck sofort neu. Antippen währen
 ## Mehrere iPads
 
 Mehrere Glücksfeen können gleichzeitig ziehen, ohne dass ein Buchstabe
-doppelt kommt.
+doppelt kommt. Verbunden wird mit einem **Code aus 4 Buchstaben** (z. B.
+`KAMP`, ohne I, O, L, Q und Z, damit nichts verwechselt wird).
 
-1. Auf einem iPad: Zahnrad → Verbinden → **Gemeinsames Spiel starten**. Es
-   erscheinen groß der Spielcode (z. B. `4gux pjs9 78`) und ein QR-Code.
-2. Auf jedem weiteren iPad den QR-Code mit der Kamera scannen, **oder**
-   dort unter Zahnrad → Verbinden → **Einem Spiel beitreten** den Spielcode
-   eintippen.
-3. Ein grüner Punkt oben rechts heißt „verbunden“, ein oranger
-   „gerade keine Verbindung“.
+1. Beim ersten Start fragt ein Fenster „Wie spielt ihr?“. Auf einem iPad
+   **Neues Spiel starten**: Der Code erscheint groß, dazu ein QR-Code.
+   (Später: Zahnrad → Verbinden, oder oben rechts auf den Knopf tippen.)
+2. Auf jedem weiteren iPad **Spiel beitreten** und die 4 Buchstaben
+   eintippen, **oder** den QR-Code mit der Kamera scannen.
+3. Oben rechts steht „Spiel KAMP · 2 Geräte“. Ein Tipp darauf zeigt Code und
+   QR-Code, „Anderen Code eingeben“ und „Spiel verlassen“.
 
 Gezogene Buchstaben, Topf, Farben, Zurücknehmen und Neues Spiel gelten
 dann für alle verbundenen Geräte. Ziehen zwei iPads im selben Moment
@@ -116,28 +117,33 @@ denselben Buchstaben, zieht eines davon unbemerkt neu.
 
 Gut zu wissen:
 
+- Ein neuer Code wird geprüft: Ist er schon vergeben, nimmt die App einen
+  anderen. Beim Beitreten meldet sie „Diesen Code kenne ich nicht“, wenn es
+  kein solches Spiel gibt. Ein Spiel, in dem 12 Stunden nichts passiert ist,
+  gilt als beendet. Sein Code wird wieder frei.
 - Der Abgleich braucht Internet. Vor dem ersten Einsatz einmal im
-  Schul-WLAN testen: Wird der Punkt grün, klappt es.
+  Schul-WLAN testen: Siehst du „2 Geräte“, klappt es.
 - Mit mehreren iPads setzt „Weiter“ nach dem letzten Buchstaben das Spiel
   **nicht** zurück, damit keine Fee das Spiel aller beendet. Neues Spiel
   über Zahnrad → Spiel → **Neues Spiel**.
 - Ohne Verbindung zieht ein iPad allein weiter. Nur in diesem Fall kann
   ein Buchstabe doppelt kommen.
+- Alte Codes (10 Zeichen) und alte Links auf schon verbundenen Geräten
+  funktionieren weiter.
 
 ## Tafel-Ansicht (Beamer, Smartboard)
 
-Zeigt den zuletzt gezogenen Buchstaben ganz groß und darunter alle
-bisherigen, in der Farbe der jeweiligen Fee. Auf der Tafel wird nicht
-gewürfelt, aber man kann dort ein neues Spiel starten und den Topf ändern.
+Die Tafel ist ein Gerät wie jedes andere: Sie tritt dem Spiel bei (Code
+eintippen oder QR-Code scannen), und dann unter Zahnrad → Verbinden →
+**Würfeln erlaubt** auf **Aus** stellen. Das Gerät zeigt jetzt den zuletzt
+gezogenen Buchstaben ganz groß und darunter alle bisherigen, in der Farbe
+der jeweiligen Fee. Auf der Tafel wird nicht gewürfelt, aber man kann dort
+ein neues Spiel starten und den Topf ändern. Mit **An** würfelt das Gerät
+wieder mit.
 
-Erst ein gemeinsames Spiel starten oder beitreten, dann unter Zahnrad →
-Verbinden → Tafel-Ansicht:
-
-- **QR-Code für die Tafel** mit der Kamera der Tafel scannen, oder
-- **Link kopieren** und auf dem Beamer-Rechner öffnen, oder
-- **Dieses Gerät als Tafel** (z. B. ein iPad per Kabel oder AirPlay am Beamer).
-
+Das geht mit jedem Gerät, z. B. einem iPad per Kabel oder AirPlay am Beamer.
 Der Vollbild-Knopf neben Zahnrad blendet Adressleiste und Tabs aus und wieder ein.
+Alte Tafel-Links (mit `tafel=1`) schalten „Würfeln erlaubt“ von selbst aus.
 
 ## Als App auf den Home-Bildschirm
 
@@ -184,8 +190,10 @@ die App nicht kennt, warnt der Generator.
 - Solange unter Zahnrad → Verbinden kein gemeinsames Spiel läuft, bleibt alles
   auf dem Gerät.
 - Beim Verbinden tauschen die Geräte über einen öffentlichen Test-Server
-  (HiveMQ, als Ersatz EMQX) nur Buchstaben, Farben, Topf und einen
-  zufälligen Spielcode aus. Keine Namen, keine Gerätedaten.
+  (HiveMQ, als Ersatz EMQX) nur Buchstaben, Farben, Topf, einen
+  zufälligen Spielcode und alle 20 Sekunden einen Zeitstempel (zum Zählen der
+  Geräte) aus. Keine Namen, keine Gerätedaten. Der Code hat nur 4 Buchstaben:
+  Wer ihn errät, sieht höchstens die gezogenen Buchstaben.
 - Schrift und Bibliotheken liegen im Repo, es werden keine fremden
   Schrift- oder Bibliotheks-Server (CDN) abgefragt.
 

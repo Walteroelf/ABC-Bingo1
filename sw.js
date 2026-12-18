@@ -3,7 +3,7 @@
 // und nur ohne Netz aus dem Speicher. Alles andere (Töne, Schrift,
 // Bibliotheken, Symbole) kommt sofort aus dem Speicher und wird im
 // Hintergrund aufgefrischt. Bei Änderungen an der Dateiliste VERSION erhöhen.
-const VERSION = "abcbingo-v8";
+const VERSION = "abcbingo-v9";
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const FILES = [
@@ -13,6 +13,7 @@ const FILES = [
   "design.css",
   "README.md",
   "sounds.js",
+  "code.js",
   "manifest.webmanifest",
   "icons/icon-180.png",
   "icons/icon-192.png",

@@ -327,7 +327,6 @@
     .sound-list button.on { background: var(--app-akzent); border-color: var(--app-akzent); color: var(--dunkelblau); }
     @media (max-width: 520px) { .sound-list { grid-template-columns: repeat(2, 1fr); } }
     #btnLearn.learning { background: var(--gelb); border-color: var(--dunkelblau); color: var(--dunkelblau); }
-    #boardLink { word-break: break-all; user-select: text; -webkit-user-select: text; }
     .tiny.hidden { display: none; }
     #drawnEmpty { font-size: .9rem; color: var(--leise); align-self: center; }
     #btnCloseDrawer, #btnCloseGuide {
@@ -377,14 +376,6 @@
     #alleDone.hidden { display: none; }
     #alleDone span { font-size: .55em; font-weight: 400; margin-top: 1rem; }
 
-    #syncDot {
-      position: fixed; top: calc(1rem + env(safe-area-inset-top)); right: calc(1rem + env(safe-area-inset-right));
-      width: 16px; height: 16px; border-radius: 50%;
-      border: 2px solid var(--dunkelblau);
-      background: var(--orange); pointer-events: none; z-index: 9000;
-    }
-    #syncDot.on { background: var(--gruen); }
-    #syncDot.hidden { display: none; }
     /* Knöpfe in den Einstellungen: Hauptknopf Hellblau, .light = leise, .dark = Gelb zum Hervorheben */
     .sbtn, #btnUndo, #btnReset {
       display: inline-flex; align-items: center; justify-content: center; gap: .4em;
@@ -398,16 +389,55 @@
     .sbtn.hidden { display: none; }
     #joinBox { display: flex; flex-direction: column; gap: .4rem; }
     #joinBox.hidden { display: none; }
-    #joinInput {
-      flex: 1; min-width: 10rem; min-height: 48px; padding: 8px 12px; border-radius: 10px;
-      border: 2px solid var(--rand); background: var(--karte); color: var(--text); font-size: 1.1rem; letter-spacing: .08em;
-      -webkit-user-select: text; user-select: text;
+    /* Verbinden mit 4 Buchstaben: Start-Fenster, Code, QR-Code, Chip oben rechts */
+    #connect {
+      position: fixed; inset: 0; z-index: 10002; background: var(--schleier);
+      display: flex; align-items: center; justify-content: center;
+      padding: calc(.8rem + env(safe-area-inset-top)) .8rem calc(.8rem + env(safe-area-inset-bottom));
     }
-    #joinError { color: var(--hinweis-text); }
-    #qrBox, #qrBoardBox { display: flex; flex-direction: column; align-items: center; gap: .4rem; }
-    #qrBox.hidden, #qrBoardBox.hidden { display: none; }
-    #qr, #qrBoard { width: min(260px, 70vw); background: #fff; padding: 6px; border-radius: 10px; }
-    #qr svg, #qrBoard svg { display: block; width: 100%; height: auto; }
+    #connect[hidden] { display: none; }
+    #connectInner {
+      width: 100%; max-width: 760px; max-height: 100%; overflow-y: auto; background: var(--karte); color: var(--text);
+      border-radius: var(--rundung-gross); padding: 1.2rem;
+    }
+    #connectBody h2 { margin: 0 0 .4rem; font-size: clamp(1.3rem, 3.6vw, 1.8rem); }
+    #connectBody .tiny { margin: .3rem 0 1rem; }
+    .cgrid { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+    .ccard {
+      display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; text-align: left;
+      padding: 1rem; min-height: 8rem; border-radius: var(--rundung); background: var(--hg); color: var(--text);
+      border: 3px solid var(--rand); cursor: pointer;
+    }
+    .ccard .ct { font-size: 1.25rem; font-weight: 700; color: var(--akzent-text); }
+    .ccard .cd { font-size: .95rem; color: var(--leise); }
+    #connectCode {
+      font-size: clamp(3rem, 14vw, 6rem); letter-spacing: .25em; line-height: 1.1; text-align: center;
+      margin: .4rem 0; padding-left: .25em; font-weight: 700;
+    }
+    #connectQr { margin: 0 auto .8rem; width: min(260px, 70vw); background: #fff; padding: 6px; border-radius: 10px; }
+    #connectQr svg { display: block; width: 100%; height: auto; }
+    #connectBoxes { display: flex; justify-content: center; gap: .6rem; margin: .4rem 0 .2rem; }
+    .cbox {
+      width: clamp(56px, 14vw, 84px); height: clamp(68px, 17vw, 100px); border-radius: var(--rundung);
+      border: 3px solid var(--rand); background: var(--hg); display: flex; align-items: center; justify-content: center;
+      font-size: clamp(2rem, 8vw, 3.2rem); font-weight: 700;
+    }
+    .cbox.cur { border-color: var(--akzent-text); background: var(--auswahl); }
+    .cmsg { min-height: 1.6rem; text-align: center; color: var(--hinweis-text); }
+    #connectKeys { display: grid; grid-template-columns: repeat(7, 1fr); gap: .5rem; }
+    .ckey {
+      min-height: var(--knopf-hoehe); border-radius: var(--rundung); border: 2px solid var(--rand);
+      background: var(--karte); color: var(--text); font-size: 1.4rem; cursor: pointer;
+    }
+    .ckey.wide { grid-column: span 2; font-size: 1.05rem; }
+    .cfoot { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+    .cfoot .sbtn { padding: 0 1.4rem; }
+    #gameChip {
+      position: fixed; z-index: 9000; min-height: 48px; padding: 0 1rem; border-radius: var(--rundung);
+      right: calc(.8rem + env(safe-area-inset-right)); top: calc(.8rem + env(safe-area-inset-top));
+      font-size: clamp(.95rem, 2vw, 1.1rem); font-weight: 700; cursor: pointer;
+    }
+    #gameChip[hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -459,7 +489,12 @@
 </div>
 
 <canvas id="confetti" class="hidden"></canvas>
-<div id="syncDot" class="hidden"></div>
+<button id="gameChip" class="schwebe" hidden></button>
+<div id="connect" hidden>
+  <div id="connectInner" role="dialog" aria-label="Geräte verbinden">
+    <div id="connectBody"></div>
+  </div>
+</div>
 <button id="btnWeiter" class="hidden">Weiter</button>
 <button id="btnSettings" class="schwebe" aria-label="Einstellungen"><svg class="symbol" aria-hidden="true"><use href="#i-zahnrad"/></svg></button>
 <button id="btnFull" class="schwebe hidden" aria-label="Vollbild">
@@ -626,41 +661,27 @@
         </div>
 
         <div class="scard" id="shareCard">
-          <h3 id="shareTitle">Gemeinsames Spiel starten</h3>
-          <div class="tiny" id="shareDesc">Mehrere iPads ziehen dann aus einem Topf, kein Buchstabe kommt doppelt.</div>
-          <button id="btnShare" class="sbtn bigbtn">Gemeinsames Spiel starten</button>
-          <div id="qrBox" class="hidden">
-            <div id="qr"></div>
-            <div class="tiny">Mit der Kamera eines anderen iPads scannen. Läuft die App dort vom Home-Bildschirm, stattdessen den Spielcode eintippen.</div>
-          </div>
+          <h3 id="shareTitle">Neues Spiel starten</h3>
+          <div class="tiny" id="shareDesc">Du bekommst einen Code aus 4 Buchstaben. Mehrere Geräte ziehen dann aus einem Topf, kein Buchstabe kommt doppelt.</div>
+          <button id="btnShare" class="sbtn bigbtn">Neues Spiel starten</button>
         </div>
 
         <div class="scard" id="joinBox">
           <h3>Einem Spiel beitreten</h3>
-          <div class="tiny">Den Spielcode eingeben, der auf dem anderen iPad unter Zahnrad → Verbinden steht.</div>
-          <div class="btnrow">
-            <input id="joinInput" type="text" inputmode="latin" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Spielcode"/>
-            <button id="btnJoin" class="sbtn">Beitreten</button>
-          </div>
-          <div class="tiny hidden" id="joinError">Diesen Code kenne ich nicht. Er steht auf dem anderen iPad unter Zahnrad → Verbinden.</div>
+          <div class="tiny">Den Code von einem anderen Gerät eintippen. Das geht auch für die Tafel.</div>
+          <button id="btnJoinOpen" class="sbtn">Spiel beitreten</button>
         </div>
 
-        <div class="scard" id="boardRow">
-          <h3>Tafel-Ansicht (Beamer, Smartboard)</h3>
-          <div class="tiny" id="boardInfo">Erst ein gemeinsames Spiel starten oder beitreten, dann lässt sich hier die Tafel verbinden.</div>
-          <div class="tiny hidden" id="boardLinkBox">Link für den Beamer-Rechner: <b id="boardLink"></b></div>
-          <div class="btnrow">
-            <button id="btnBoardQr" class="sbtn hidden">QR-Code für die Tafel</button>
-            <button id="btnCopyBoard" class="sbtn light hidden">Link kopieren</button>
-            <button id="btnBoardMode" class="sbtn light hidden">Dieses Gerät als Tafel</button>
+        <div class="scard hidden" id="rollCard">
+          <h3>Würfeln erlaubt</h3>
+          <div class="seg small" id="rollSeg">
+            <button data-roll="1">An</button>
+            <button data-roll="0">Aus</button>
           </div>
-          <div id="qrBoardBox" class="hidden">
-            <div id="qrBoard"></div>
-            <div class="tiny">Mit der Kamera der Tafel scannen. Sie öffnet dann die Tafel-Ansicht.</div>
-          </div>
+          <div class="tiny">Aus: Dieses Gerät zeigt nur die Tafel-Ansicht mit dem großen Buchstaben und der Liste (für Beamer oder Smartboard). Es würfelt nicht selbst.</div>
         </div>
 
-        <button id="btnLeave" class="sbtn light hidden">Verbindung trennen</button>
+        <button id="btnLeave" class="sbtn light hidden">Spiel verlassen</button>
       </section>
 
       <!-- ── Mehr ──────────────────────────────────────────── -->
@@ -696,6 +717,7 @@
 </div>
 
 <script src="sounds.js"></script>
+<script src="code.js"></script>
 <script>
 "use strict";
 
@@ -731,7 +753,8 @@ let extraOn = false;   // Zusatzlaute im Topf zeigen (dieses Gerät)
 
 // Nur auf diesem Gerät
 let letterCase = "upper";   // "upper" | "both" | "lower"
-let boardMode  = false;     // Tafel-Ansicht für den Beamer
+let canRoll    = true;      // „Würfeln erlaubt“ aus = Tafel-Ansicht (nur mit Spiel)
+let connectSeen = false;    // Start-Fenster „Wie spielt ihr?“ schon gezeigt
 let settingsTab = "spiel";  // zuletzt geöffneter Reiter in ⚙️
 let colorKey   = "gruen";   // Farbe dieses iPads
 let sound      = "trommel"; // Würfel-Klang aus sounds.js
@@ -826,7 +849,6 @@ function parseOwners(o) {
   return out;
 }
 
-const CODE_RE = /^[a-z0-9]{6,20}$/;
 
 function fmt(l) {
   if (l === "ß") return l;   // gibt es nur klein
@@ -873,7 +895,7 @@ function save() {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({
       drawn: [...drawn], volume, code, gen, genTs, server: brokerIdx,
-      pool: [...pool].join(""), poolTs, letterCase, boardMode, settingsTab,
+      pool: [...pool].join(""), poolTs, letterCase, canRoll, connectSeen, settingsTab,
       colorKey, colors, owners, sound, speech, fxConfetti,
       trigMode, switchKey, weiterOn, lockSec, picShow, picWord, extraOn,
     }));
@@ -886,7 +908,7 @@ function load() {
     if (!s) return;
     if (Array.isArray(s.drawn)) drawn = new Set(s.drawn.filter(l => LETTERS.includes(l)));
     if (typeof s.volume === "number") volume = Math.min(1, Math.max(0.1, s.volume));
-    if (typeof s.code === "string" && CODE_RE.test(s.code)) code = s.code;
+    if (typeof s.code === "string" && (isGameCode(s.code) || LEGACY_CODE_RE.test(s.code))) code = s.code;
     if (typeof s.gen === "string") gen = s.gen;
     if (typeof s.genTs === "number") genTs = s.genTs;
     if (BROKERS[s.server]) brokerIdx = s.server;
@@ -894,7 +916,8 @@ function load() {
     if (p) pool = p;
     if (typeof s.poolTs === "number") poolTs = s.poolTs;
     if (["upper", "both", "lower"].includes(s.letterCase)) letterCase = s.letterCase;
-    boardMode = s.boardMode === true;
+    canRoll = s.canRoll === false ? false : !(s.boardMode === true);   // alte Tafel-Geräte: Würfeln aus
+    connectSeen = s.connectSeen === true || !!s.code;
     if (["spiel", "geraet", "taster", "verbinden", "mehr"].includes(s.settingsTab)) settingsTab = s.settingsTab;
     if (COLORS[s.colorKey]) colorKey = s.colorKey;
     colors = parseColors(s.colors);
@@ -1090,6 +1113,14 @@ let creating  = false;  // neues Spiel, noch nie verbunden: Serverwechsel erlaub
 let failTm    = null;
 let sawMsg    = false;
 let claim     = null;   // { letter, confirmed, ts, echoTs } während des Würfelns
+// Beim Starten oder Beitreten: erst prüfen, ob der Code frei ist bzw. ein Spiel dahinter liegt
+// probe = { mode: "create" | "join", found, tried: [Codes], triedOther, fixedServer, timer, backup }
+let probe = null;
+const seenDevices = {};   // Gerät → Zeitpunkt (lokal) der letzten Meldung auf dem Meldekanal
+let presenceTm = null;
+let presencePing = null;  // meldet dieses Gerät sofort (wenn ein neues Gerät auftaucht)
+const PRESENCE_EVERY_MS = 20000;
+const JOIN_GIVE_UP_MS   = 14000;
 
 function isOnline() { return !!(client && connected); }
 
@@ -1112,6 +1143,8 @@ function loadLibs() {
 
 function disconnect() {
   clearTimeout(failTm);
+  clearInterval(presenceTm);
+  presencePing = null;
   if (client) { const c = client; client = null; c.end(true); }
   connected = false;
 }
@@ -1147,13 +1180,20 @@ function connect() {
       clearTimeout(failTm);
       save();
       sawMsg = false;
-      c.subscribe(TOPIC_PREFIX + code, { qos: 1 }, () => {
-        // Kein gespeicherter Stand auf dem Server? Dann ist unserer der erste.
-        setTimeout(() => { if (c === client && !sawMsg) publish(); }, 1500);
+      const main = TOPIC_PREFIX + code;
+      c.subscribe([main, main + "/p/+"], { qos: 1 }, () => {
+        // Beim Starten/Beitreten länger warten, bis der Server den gemerkten Stand geschickt hat
+        const wait = probe && probe.mode === "join" ? 2500 : 1500;
+        setTimeout(() => { if (c === client) afterWait(); }, wait);
       });
+      startPresence(c);
       renderSync();
     });
-    c.on("message", (t, m) => { if (c === client) receive(m.toString()); });
+    c.on("message", (t, m) => {
+      if (c !== client) return;
+      if (t.startsWith(TOPIC_PREFIX + code + "/p/")) { onPresence(t, m.toString()); return; }
+      receive(m.toString());
+    });
     c.on("close", () => {
       if (c !== client) return;
       connected = false;
@@ -1167,10 +1207,12 @@ function connect() {
 
 function publish() {
   if (!isOnline() || !code) return;
+  if (probe && probe.mode === "create" && !probe.ready) return;   // erst wenn der Code als frei gilt
   // pending: Buchstabe, den dieses iPad gerade noch würfelt. Andere Geräte
   // zählen ihn schon als vergeben, zeigen ihn aber erst nach dem Aufdecken.
   const pending = claim && claim.letter ? [claim.letter] : [];
-  const msg = { gen, genTs, drawn: [...drawn], colors, owners, pending, pool: [...pool].join(""), poolTs, by: DEVICE };
+  if (probe && probe.mode === "join") return;   // beim Beitreten erst zuhören, nichts überschreiben
+  const msg = knownFields({ gen, genTs, drawn: [...drawn], colors, owners, pending, pool: [...pool].join(""), poolTs, by: DEVICE, at: Date.now() });
   client.publish(TOPIC_PREFIX + code, JSON.stringify(msg), { qos: 1, retain: true });
 }
 
@@ -1191,6 +1233,10 @@ function receive(raw) {
   let m;
   try { m = JSON.parse(raw); } catch (e) { return; }
   if (!m || typeof m.gen !== "string" || typeof m.genTs !== "number" || !Array.isArray(m.drawn)) return;
+  if (probe) {
+    if (isStale(m, Date.now())) return;   // vergessenes altes Spiel: zählt nicht
+    if (!(probe.mode === "create" && m.by === DEVICE)) probe.found = true;
+  }
   sawMsg = true;
   if (typeof m.by === "string" && m.by !== DEVICE) {
     const p = Array.isArray(m.pending) ? m.pending.filter(l => LETTERS.includes(l)) : [];
@@ -1293,10 +1339,82 @@ function claimSettled(now) {
   return now - claim.ts >= CONFIRM_MS;
 }
 
-// ── Verbinden-Bereich ────────────────────────────────────────────────
-let qrVisible      = false;
-let qrBoardVisible = false;
+// ── Verbinden: Code, Prüfung, Geräte zählen ─────────────────────────
 
+// Nach dem Warten auf den gemerkten Stand: Code frei, vergeben, Spiel gefunden oder unbekannt?
+function afterWait() {
+  if (!probe) { if (!sawMsg) publish(); return; }   // Kein gespeicherter Stand: Unserer ist der erste.
+  const canTryOther = probe.mode === "join" && !probe.triedOther && !probe.fixedServer && BROKERS.length > 1;
+  const out = probeOutcome(probe.mode, probe.found, canTryOther);
+  if (out === "frei") { endProbe(); publish(); onGameReady(); }
+  else if (out === "gefunden") { endProbe(); onGameReady(); }
+  else if (out === "neuer-code" && probe.tried.length < 8) {
+    code = newCode(probe.tried);
+    probe.tried.push(code);
+    probe.found = false;
+    sawMsg = false;
+    save();
+    connect();
+  } else if (out === "neuer-code") { endProbe(); publish(); onGameReady(); }   // alle Codes belegt (unwahrscheinlich)
+  else if (out === "anderer-server") {
+    probe.triedOther = true;
+    probe.found = false;
+    brokerIdx = (brokerIdx + 1) % BROKERS.length;
+    connect();
+  } else failJoin();
+}
+
+function endProbe() {
+  if (probe) clearTimeout(probe.timer);
+  probe = null;
+}
+
+// Das Spiel gibt es nicht (oder keine Verbindung): zurück zum Stand von vorher
+function failJoin(reason) {
+  const b = probe && probe.backup;
+  endProbe();
+  disconnect();
+  code = b ? b.code : "";
+  brokerIdx = b ? b.brokerIdx : 0;
+  gen = b ? b.gen : ""; genTs = b ? b.genTs : 0;
+  drawn = new Set(b ? b.drawn : []); colors = b ? b.colors : {}; owners = b ? b.owners : {};
+  pool = new Set(b ? b.pool : BASIC); poolTs = b ? b.poolTs : 0;
+  save();
+  renderSync();
+  renderAll();
+  if (code) connect();
+  joinFailed(reason || "unbekannt");
+}
+
+// Meldekanal: Jedes Gerät meldet sich alle 20 Sekunden mit einem Zeitstempel (sonst nichts).
+function startPresence(c) {
+  clearInterval(presenceTm);
+  // hi: erste Meldung nach dem Verbinden. Alle anderen Geräte antworten darauf sofort.
+  const ping = (hi) => {
+    if (c !== client || !connected) return;
+    c.publish(TOPIC_PREFIX + code + "/p/" + DEVICE, JSON.stringify(hi === true ? { t: Date.now(), hi: 1 } : { t: Date.now() }), { qos: 0 });
+    renderGameChip();
+  };
+  setTimeout(() => ping(true), 300);
+  presencePing = () => ping(false);
+  presenceTm = setInterval(() => ping(false), PRESENCE_EVERY_MS);
+}
+
+function onPresence(topic, payload) {
+  const id = topic.split("/").pop();
+  if (!/^[a-z0-9]{4,16}$/.test(id) || id === DEVICE) return;
+  let hi = false;
+  try { hi = !!JSON.parse(payload).hi; } catch (e) { /* nur als Meldung zählen */ }
+  const isNew = !(id in seenDevices);
+  seenDevices[id] = Date.now();
+  if ((isNew || hi) && presencePing) setTimeout(presencePing, 100 + Math.random() * 400);
+  renderGameChip();
+}
+
+const deviceCount = () => countDevices(seenDevices, Date.now(), DEVICE);
+function clearSeen() { for (const id of Object.keys(seenDevices)) delete seenDevices[id]; }
+
+// ── Spielcode, QR-Code, Beitreten ────────────────────────────────────
 function renderQr(el, url) {
   const qr = qrcode(0, "M");
   qr.addData(url);
@@ -1308,93 +1426,268 @@ function shareUrl() {
   return location.origin + location.pathname + "?spiel=" + code + "&server=" + brokerIdx;
 }
 
-function boardUrl() { return shareUrl() + "&tafel=1"; }
-
-// Spielcode zum Abtippen: in Vierergruppen, Server 2 mit „-2“ am Ende
+// Spielcode zum Anzeigen: neue Codes pur, alte (10 Zeichen) in Vierergruppen
 function displayCode() {
+  if (isGameCode(code)) return code;
   return code.replace(/(.{4})(?=.)/g, "$1 ") + (brokerIdx ? "-" + (brokerIdx + 1) : "");
 }
 
-// Liest einen abgetippten Code oder einen eingefügten Link → { code, server, board }
+// Liest einen abgetippten Code oder einen eingefügten Link → { code, server, tafel?, legacy?, fixedServer }
 function parseJoin(text) {
   const t = text.trim();
-  if (t.includes("spiel=")) {
-    try {
-      const p = new URL(t, location.href).searchParams;
-      const c = p.get("spiel");
-      if (c && CODE_RE.test(c)) {
-        return { code: c, server: BROKERS[p.get("server")] ? Number(p.get("server")) : 0, board: p.get("tafel") === "1" };
-      }
-    } catch (e) {}
-    return null;
-  }
+  const r = codeFromText(t, location.href);
+  if (r) return { ...r, server: BROKERS[r.server] ? r.server : 0, fixedServer: t.includes("spiel=") };
+  // Alte Schreibweise zum Abtippen: 10 Zeichen, bei Server 2 mit „-2“ am Ende
   const m = t.toLowerCase().replace(/\s+/g, "").match(/^([a-z0-9]{6,20})(?:-([1-9]))?$/);
-  if (!m) return null;
+  if (!m || isGameCode(m[1].toUpperCase())) return null;
   const server = m[2] ? Number(m[2]) - 1 : 0;
-  return BROKERS[server] ? { code: m[1], server, board: false } : null;
+  return BROKERS[server] ? { code: m[1], server, legacy: true, fixedServer: false } : null;
 }
 
+// Beitreten: Der eigene Stand wird verworfen, die erste Nachricht vom Server übernommen.
+// Neue Codes werden erst geprüft: Gibt es das Spiel nicht, kommt der alte Stand zurück.
 function joinGame(j) {
   if (j.code !== code) {
+    const backup = code || drawn.size
+      ? { code, brokerIdx, gen, genTs, drawn: [...drawn], colors, owners, pool: [...pool].join(""), poolTs }
+      : null;
+    endProbe();
+    probe = isGameCode(j.code)
+      ? { mode: "join", found: false, tried: [], triedOther: false, fixedServer: !!j.fixedServer, backup,
+          timer: setTimeout(() => { if (probe && probe.mode === "join") failJoin("keine-verbindung"); }, JOIN_GIVE_UP_MS) }
+      : null;
     disconnect();
+    clearSeen();
     code = j.code;
     brokerIdx = j.server;
     gen = ""; genTs = 0;
     drawn.clear(); colors = {}; owners = {};
     pool = new Set(BASIC); poolTs = 0;
   }
-  if (j.board) boardMode = true;
+  if (j.tafel) canRoll = false;   // alter Tafel-Link: dieses Gerät zeigt nur an
+  connectSeen = true;
   save();
 }
 
-function renderSync() {
-  const status = document.getElementById("syncStatus");
-  const dot    = document.getElementById("syncDot");
-  const share  = document.getElementById("btnShare");
-  const leave  = document.getElementById("btnLeave");
-  const box    = document.getElementById("qrBox");
+function startShared() {
+  endProbe();
+  const last = leftCode;
+  code = newCode(last ? [last] : []);
+  brokerIdx = 0;
+  probe = { mode: "create", found: false, ready: false, tried: [code], triedOther: false, fixedServer: false, backup: null, timer: null };
+  creating = true;
+  clearSeen();
+  if (!gen) { gen = randomId(10); genTs = Date.now(); }
+  connectSeen = true;
+  save();
+  connect();
+}
 
-  dot.classList.toggle("hidden", !code);
-  dot.classList.toggle("on", isOnline());
-  const tabDot = document.getElementById("tabDot");
+let leftCode = "";
+function leaveShared() {
+  endProbe();
+  disconnect();
+  clearSeen();
+  if (code) leftCode = code;
+  code = "";
+  canRoll = true;   // ohne Spiel gibt es keine Tafel
+  save();
+  renderSync();
+  resetScreens();
+  renderAll();
+}
+
+// sync: Code ist frei bzw. Spiel gefunden (probe.ready wird in afterWait nicht gebraucht, da probe dann null ist)
+function onGameReady() {
+  if (document.getElementById("connect").hidden) { renderGameChip(); renderSync(); return; }
+  if (connectView === "join") { joining = false; closeConnect(); }   // beigetreten
+  else renderConnect();
+  renderGameChip();
+  renderSync();
+  resetScreens();
+  renderAll();
+}
+
+// Beitreten hat nicht geklappt
+function joinFailed(reason) {
+  joining = false;
+  typedCode = "";
+  joinMsg = reason === "keine-verbindung"
+    ? "Keine Verbindung zum Internet. Versuche es gleich nochmal."
+    : "Diesen Code kenne ich nicht. Prüfe die Buchstaben und versuche es nochmal.";
+  connectView = "join";
+  document.getElementById("connect").hidden = false;
+  renderConnect();
+}
+
+// ── Fenster „Wie spielt ihr?“, Code-Anzeige und Chip ─────────────────
+let connectView = "menu";   // menu | host | join
+let connectFirst = false;   // erster Start
+let typedCode = "";
+let joinMsg = "";
+let joining = false;
+const $c = id => document.getElementById(id);
+
+function openConnect(view, first) {
+  connectFirst = !!first;
+  connectView = code && view === "menu" ? "host" : (view || "menu");
+  typedCode = ""; joinMsg = ""; joining = false;
+  $c("drawer").classList.add("hidden");
+  $c("connect").hidden = false;
+  renderConnect();
+  loadLibs().then(renderConnect, renderConnect);
+}
+
+function closeConnect() {
+  $c("connect").hidden = true;
+  connectSeen = true;
+  save();
+}
+
+function startNewGame() {
+  startShared();
+  connectView = "host";
+  renderConnect();
+}
+
+function attemptJoin() {
+  const j = parseJoin(typedCode);
+  if (!j) return;
+  joining = true;
+  joinMsg = "";
+  renderConnect();
+  joinGame(j);
+  resetScreens();
+  renderAll();
+  connect();
+}
+
+function renderGameChip() {
+  const chip = $c("gameChip");
+  const n = deviceCount();
+  const label = isGameCode(code) ? "Spiel " + code : "Spiel";
+  chip.hidden = !code || !!(probe && probe.mode === "join");
+  chip.textContent = isOnline() ? `${label} · ${n} ${n === 1 ? "Gerät" : "Geräte"}` : `${label} · keine Verbindung`;
+  const count = $c("connectCount");
+  if (count) count.textContent = isOnline() ? `${n} ${n === 1 ? "Gerät" : "Geräte"} im Spiel` : "Keine Verbindung";
+}
+
+function renderConnect() {
+  const body = $c("connectBody");
+  if (connectView === "menu") {
+    body.innerHTML = `
+      <h2>Wie spielt ihr?</h2>
+      <p class="tiny">Mit mehreren Geräten (iPads und Tafel) sehen alle dasselbe. Verbunden wird mit einem Code aus 4 Buchstaben.</p>
+      <div class="cgrid">
+        <button class="ccard" data-act="new"><span class="ct">Neues Spiel starten</span>
+          <span class="cd">Du bekommst einen Code. Die anderen Geräte tippen ihn ein oder scannen den QR-Code.</span></button>
+        <button class="ccard" data-act="join"><span class="ct">Spiel beitreten</span>
+          <span class="cd">Du tippst den Code von einem anderen Gerät ein.</span></button>
+        <button class="ccard" data-act="solo"><span class="ct">Nur dieses Gerät</span>
+          <span class="cd">Ohne Verbindung spielen. Verbinden geht später unter Zahnrad → Verbinden.</span></button>
+      </div>`;
+  } else if (connectView === "host") {
+    const waiting = !!probe || !code;
+    body.innerHTML = waiting
+      ? `<h2>Dein Spielcode</h2><p class="tiny" id="connectWait">${isOnline() ? "Freien Code suchen …" : "Verbinden … Das braucht Internet."}</p>
+         <div class="cfoot"><button class="sbtn light" data-act="leave">Abbrechen</button></div>`
+      : `<h2>Spielcode</h2>
+         <div id="connectCode" class="schrift" aria-label="Spielcode ${displayCode().split("").join(" ")}">${displayCode()}</div>
+         <p class="tiny">Auf dem anderen Gerät „Spiel beitreten“ wählen und den Code eintippen, oder den QR-Code scannen. Die Tafel tritt genauso bei und schaltet dann „Würfeln erlaubt“ aus.</p>
+         <div id="connectQr"></div>
+         <p class="tiny" id="connectCount"></p>
+         <div class="cfoot">
+           <button class="sbtn" data-act="done">Fertig</button>
+           <button class="sbtn light" data-act="other">Anderen Code eingeben</button>
+           <button class="sbtn light" data-act="leave">Spiel verlassen</button>
+         </div>`;
+    if (!waiting && window.qrcode) renderQr($c("connectQr"), shareUrl());
+    else if (!waiting) $c("connectQr").hidden = true;
+    renderGameChip();
+  } else {
+    const boxes = [0, 1, 2, 3].map(i =>
+      `<span class="cbox schrift ${i === typedCode.length ? "cur" : ""}">${typedCode[i] || ""}</span>`).join("");
+    const keys = CODE_LETTERS.split("").map(ch =>
+      `<button class="ckey" data-ch="${ch}" ${joining ? "disabled" : ""}>${ch}</button>`).join("");
+    body.innerHTML = `
+      <h2>Spiel beitreten</h2>
+      <p class="tiny">Den Code von einem anderen Gerät eintippen.</p>
+      <div id="connectBoxes" aria-live="polite">${boxes}</div>
+      <p class="tiny cmsg" id="connectMsg">${joining ? "Spiel suchen …" : joinMsg}</p>
+      <div id="connectKeys">${keys}<button class="ckey wide" data-act="del" ${joining ? "disabled" : ""}>Löschen</button></div>
+      <div class="cfoot"><button class="sbtn light" data-act="back">Zurück</button></div>`;
+  }
+}
+
+function addCodeLetter(ch) {
+  if (joining || !CODE_LETTERS.includes(ch) || typedCode.length >= 4) return;
+  typedCode += ch;
+  joinMsg = "";
+  renderConnect();
+  if (typedCode.length === 4) attemptJoin();
+}
+
+function bindConnect() {
+  $c("gameChip").addEventListener("click", e => {
+    e.stopPropagation();
+    if (switchClick(e)) return;
+    openConnect("host");
+    e.currentTarget.blur();
+  });
+  $c("connectBody").addEventListener("click", e => {
+    const b = e.target.closest("[data-act], [data-ch]");
+    if (!b) return;
+    if (b.dataset.ch) { addCodeLetter(b.dataset.ch); return; }
+    const act = b.dataset.act;
+    if (act === "new") startNewGame();
+    else if (act === "join") { connectView = "join"; typedCode = ""; joinMsg = ""; renderConnect(); }
+    else if (act === "solo" || act === "done") closeConnect();
+    else if (act === "del") { typedCode = typedCode.slice(0, -1); renderConnect(); }
+    else if (act === "back") { connectView = code ? "host" : "menu"; if (!code && !connectFirst) closeConnect(); else renderConnect(); }
+    else if (act === "leave") { leaveShared(); if (connectFirst) { connectView = "menu"; renderConnect(); } else closeConnect(); }
+    else if (act === "other") {
+      if (confirm("Dieses Gerät verlässt das Spiel und tritt einem anderen bei?")) {
+        leaveShared(); connectView = "join"; typedCode = ""; joinMsg = ""; renderConnect();
+      }
+    }
+  });
+  // Buchstaben auch von einer Tastatur
+  document.addEventListener("keydown", e => {
+    if ($c("connect").hidden || connectView !== "join" || joining) return;
+    if (e.key === "Backspace") typedCode = typedCode.slice(0, -1);
+    else if (/^[a-zA-Z]$/.test(e.key)) { addCodeLetter(e.key.toUpperCase()); e.preventDefault(); e.stopPropagation(); return; }
+    else return;
+    e.preventDefault(); e.stopPropagation();
+    renderConnect();
+  }, true);
+  setInterval(renderGameChip, 15000);
+}
+
+function renderSync() {
+  const status = $c("syncStatus");
+  const tabDot = $c("tabDot");
   tabDot.classList.toggle("hidden", !code);
   tabDot.classList.toggle("on", isOnline());
-  leave.classList.toggle("hidden", !code);
-  share.textContent = !code ? "Gemeinsames Spiel starten"
-                    : qrVisible ? "QR-Code ausblenden" : "QR-Code für weitere iPads zeigen";
-  document.getElementById("shareTitle").textContent = code ? "Weitere iPads dazuholen" : "Gemeinsames Spiel starten";
-  document.getElementById("shareDesc").textContent = code
-    ? "Auf dem anderen iPad den QR-Code scannen, oder dort unter Zahnrad → Verbinden → „Einem Spiel beitreten“ den Spielcode von oben eintippen."
-    : "Mehrere iPads ziehen dann aus einem Topf, kein Buchstabe kommt doppelt.";
-  const big = document.getElementById("codeBig");
-  big.classList.toggle("hidden", !code);
-  big.textContent = code ? displayCode() : "";
-  document.getElementById("alleDoneHint").textContent = code
+  $c("btnLeave").classList.toggle("hidden", !code);
+  $c("shareTitle").textContent = code ? "Code und QR-Code zeigen" : "Neues Spiel starten";
+  $c("shareDesc").textContent = code
+    ? "Weitere Geräte treten mit dem Code oder dem QR-Code bei."
+    : "Du bekommst einen Code aus 4 Buchstaben. Mehrere Geräte ziehen dann aus einem Topf, kein Buchstabe kommt doppelt.";
+  $c("btnShare").textContent = code ? "Code zeigen" : "Neues Spiel starten";
+  $c("alleDoneHint").textContent = code
     ? "Neues Spiel über Zahnrad → Spiel → Neues Spiel."
     : "Drücke „Weiter\", um neu zu starten.";
-
+  const big = $c("codeBig");
+  big.classList.toggle("hidden", !code);
+  big.textContent = code ? displayCode() : "";
   if (!code) status.textContent = "Nicht verbunden. Dieses iPad spielt allein.";
   else if (isOnline()) status.textContent = `Verbunden über ${BROKERS[brokerIdx].name}. Spielcode:`;
   else status.textContent = "Gerade keine Verbindung. Dieses iPad zieht vorerst allein weiter. Spielcode:";
-  document.getElementById("joinBox").classList.toggle("hidden", !!code);
-
-  document.getElementById("boardInfo").classList.toggle("hidden", !!code || boardMode);
-  document.getElementById("boardLinkBox").classList.toggle("hidden", !code);
-  document.getElementById("boardLink").textContent = code ? boardUrl() : "";
-  document.getElementById("btnCopyBoard").classList.toggle("hidden", !code);
-  document.getElementById("btnBoardMode").classList.toggle("hidden", !code && !boardMode);
-  document.getElementById("btnBoardMode").textContent =
-    boardMode ? "Tafel-Ansicht beenden" : "Dieses Gerät als Tafel";
+  $c("joinBox").classList.toggle("hidden", !!code);
+  $c("rollCard").classList.toggle("hidden", !code);
+  document.querySelectorAll("#rollSeg button").forEach(b => b.classList.toggle("on", (b.dataset.roll === "1") === canRoll));
   renderBoard();
-
-  box.classList.toggle("hidden", !(code && qrVisible));
-  if (code && qrVisible && window.qrcode) renderQr(document.getElementById("qr"), shareUrl());
-
-  const boardQrBtn = document.getElementById("btnBoardQr");
-  boardQrBtn.classList.toggle("hidden", !code);
-  boardQrBtn.textContent = qrBoardVisible ? "QR-Code ausblenden" : "QR-Code für die Tafel";
-  document.getElementById("qrBoardBox").classList.toggle("hidden", !(code && qrBoardVisible));
-  if (code && qrBoardVisible && window.qrcode) renderQr(document.getElementById("qrBoard"), boardUrl());
+  renderGameChip();
 }
 
 // ── Hint ─────────────────────────────────────────────────────────────
@@ -1560,7 +1853,7 @@ function renderBoard() {
   const order = drawnOrder();
   const last  = order[order.length - 1] || "";
   document.getElementById("boardCount").textContent =
-    code ? countText() : "Nicht verbunden: Zahnrad → Verbinden → Gemeinsames Spiel starten";
+    code ? countText() : "Nicht verbunden: Zahnrad → Verbinden";
   const lastEl = document.getElementById("boardLast");
   lastEl.textContent = "";
   lastEl.classList.toggle("long", !!last && isLong(last));
@@ -1679,7 +1972,7 @@ function resetScreens() {
   renderPic("");
   document.getElementById("alleDone").classList.add("hidden");
   document.getElementById("btnWeiter").classList.add("hidden");
-  show(boardMode ? "board" : "start");
+  show(screenFor(canRoll, code));
 }
 
 function resetGame() {
@@ -1723,7 +2016,7 @@ let rollRun = 0;
 const SPEECH_MIN_S = 0.45;
 
 function roll() {
-  if (rolling || boardMode) return;
+  if (rolling || screenFor(canRoll, code) === "board") return;
   initAudio();
   stopLock();
   stopConfetti();
@@ -1856,7 +2149,7 @@ let swallowClick = false;
 const tapOK    = () => trigMode !== "switch";
 const switchOK = () => trigMode !== "tap";
 const isDone   = () => !document.getElementById("alleDone").classList.contains("hidden");
-const drawerOpen = () => !document.getElementById("drawer").classList.contains("hidden");
+const drawerOpen = () => !document.getElementById("drawer").classList.contains("hidden") || !document.getElementById("connect").hidden;
 
 // Klick, der vom Maus-Taster kommt (nicht vom Finger)
 function switchClick(e) {
@@ -1864,7 +2157,7 @@ function switchClick(e) {
 }
 
 function switchPress() {
-  if (rolling || boardMode || drawerOpen() || isDone()) return;
+  if (rolling || screenFor(canRoll, code) === "board" || drawerOpen() || isDone()) return;
   if (current && (weiterOn || Date.now() < lockUntil)) return;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   roll();
@@ -1932,7 +2225,7 @@ document.addEventListener("pointerdown", e => {
     return;
   }
   if (!switchOK() || switchKey !== "mouse") return;
-  if (e.target.closest("#drawer, #btnSettings, #btnWeiter, #btnFull")) return;
+  if (e.target.closest("#drawer, #btnSettings, #btnWeiter, #btnFull, #gameChip, #connect")) return;
   initAudio();
   switchPress();
 }, true);
@@ -2026,42 +2319,25 @@ document.getElementById("btnReset").addEventListener("click", () => {
 
 // ── Mehrere iPads verbinden / trennen ────────────────────────────────
 document.getElementById("btnShare").addEventListener("click", () => {
-  if (!code) {
-    code = randomId(10);
-    brokerIdx = 0;
-    creating  = true;
-    if (!gen) { gen = randomId(10); genTs = Date.now(); }
-    save();
-    qrVisible = true;
-    connect();
-    return;
-  }
-  qrVisible = !qrVisible;
-  loadLibs().then(renderSync, renderSync);
+  if (!code) { openConnect("menu"); startNewGame(); }
+  else openConnect("host");
 });
+
+document.getElementById("btnJoinOpen").addEventListener("click", () => openConnect("join"));
 
 document.getElementById("btnLeave").addEventListener("click", () => {
-  if (!confirm("Verbindung zu den anderen iPads trennen?")) return;
-  disconnect();
-  code = ""; qrVisible = false; qrBoardVisible = false;
+  if (!confirm("Verbindung zu den anderen Geräten trennen?")) return;
+  leaveShared();
+});
+
+document.getElementById("rollSeg").addEventListener("click", e => {
+  const b = e.target.closest("button[data-roll]");
+  if (!b || rolling) return;
+  canRoll = b.dataset.roll === "1";
   save();
-  renderSync();
-});
-
-document.getElementById("btnJoin").addEventListener("click", () => {
-  const input = document.getElementById("joinInput");
-  const j = parseJoin(input.value);
-  document.getElementById("joinError").classList.toggle("hidden", !!j);
-  if (!j) return;
-  input.value = "";
-  joinGame(j);
   resetScreens();
-  renderAll();
-  connect();
-});
-
-document.getElementById("joinInput").addEventListener("keydown", e => {
-  if (e.key === "Enter") document.getElementById("btnJoin").click();
+  renderSync();
+  if (!canRoll) document.getElementById("drawer").classList.add("hidden");
 });
 
 // iPad aus dem Ruhezustand: sofort neu verbinden statt auf den Timer zu warten
@@ -2142,31 +2418,6 @@ document.getElementById("btnPic").addEventListener("click", e => {
   if (switchClick(e) || rolling || !current) return;
   picShown = true;
   renderPic(current);
-});
-
-// ── Tafel-Ansicht ────────────────────────────────────────────────────
-document.getElementById("btnCopyBoard").addEventListener("click", e => {
-  const btn = e.currentTarget;
-  const done = ok => {
-    btn.textContent = ok ? "Kopiert" : "Bitte Link markieren";
-    setTimeout(() => { btn.textContent = "Link kopieren"; }, 1500);
-  };
-  if (navigator.clipboard) navigator.clipboard.writeText(boardUrl()).then(() => done(true), () => done(false));
-  else done(false);
-});
-
-document.getElementById("btnBoardQr").addEventListener("click", () => {
-  qrBoardVisible = !qrBoardVisible;
-  loadLibs().then(renderSync, renderSync);
-});
-
-document.getElementById("btnBoardMode").addEventListener("click", () => {
-  if (rolling) return;
-  boardMode = !boardMode;
-  save();
-  resetScreens();
-  renderSync();
-  document.getElementById("drawer").classList.add("hidden");
 });
 
 // ── Drawer ───────────────────────────────────────────────────────────
@@ -2311,10 +2562,13 @@ if (location.search.includes("spiel=")) {
   if (j) joinGame(j);
   history.replaceState(null, "", location.pathname);
 }
+bindConnect();
 renderVolume();
 renderAll();
-show(boardMode ? "board" : "start");
+show(screenFor(canRoll, code));
 connect();
+// Erster Start ohne Spiel: fragen, wie gespielt wird
+if (!connectSeen && !code) openConnect("menu", true);
 
 // Offline-Speicher für die App auf dem Home-Bildschirm
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
